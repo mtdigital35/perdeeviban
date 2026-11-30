@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PERDEEV - Ödeme ve IBAN Bilgileri | Vedat Doğan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Playfair Display (Slogan için) & JetBrains Mono (IBAN için) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        oliveDark: '#121108',
+                        oliveBase: '#19180C',
+                        oliveCircle: '#1E1C0E',
+                        goldPrimary: '#D4AF37',
+                        goldLight: '#E5C358',
+                        goldMuted: '#A88928',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Koyu zeytin-espresso lüks perde pilisi dokulu arka plan */
+        body {
+            background-color: #121108;
+            background-image: 
+                radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14) 0%, transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.07) 0%, transparent 45%),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 248, 220, 0.015) 0px,
+                    rgba(255, 248, 220, 0.03) 35px,
+                    rgba(10, 9, 4, 0.25) 70px,
+                    rgba(255, 248, 220, 0.015) 105px
+                ),
+                linear-gradient(170deg, #19180C 0%, #121108 60%, #0D0C06 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Opsiyonel arka plan görseli (131073.jpg aynı klasöre eklenirse) */
+        #optional-bg-image {
+            background-image: url('131073.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Buzlu Cam (Glassmorphism) Lüks Kart */
+        .luxury-card {
+            background: rgba(26, 24, 13, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: 
+                0 28px 65px rgba(0, 0, 0, 0.75),
+                0 0 35px rgba(212, 175, 55, 0.07),
+                inset 0 1px 0 rgba(255, 248, 225, 0.12);
+        }
+
+        /* Kopyalanabilir Bilgi Kutucukları */
+        .copy-box {
+            background: rgba(16, 15, 8, 0.72);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .copy-box:hover {
+            background: rgba(32, 30, 16, 0.92);
+            border-color: rgba(212, 175, 55, 0.75);
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.16);
+            transform: translateY(-2px);
+        }
+
+        .copy-box:active {
+            transform: scale(0.985);
+        }
+
+        /* Kopyalama Anındaki Altın Vurgu Durumu */
+        .copy-box.copied-active {
+            border-color: #E5C358;
+            background: rgba(212, 175, 55, 0.14);
+            box-shadow: 0 0 26px rgba(212, 175, 55, 0.28);
+        }
+
+        /* Altın Geçiş Çizgisi */
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.75), transparent);
+        }
+    </style>
+</head>
+<body class="text-stone-100 flex flex-col items-center justify-center p-4 sm:p-8 antialiased selection:bg-[#D4AF37] selection:text-[#121108] relative">
+
+    <!-- Opsiyonel Harici Arka Plan Katmanı -->
+    <div id="optional-bg-image" class="fixed inset-0 opacity-0 transition-opacity duration-500 pointer-events-none z-0"></div>
+    <div id="optional-bg-overlay" class="fixed inset-0 bg-[#121108]/80 opacity-0 transition-opacity duration-500 pointer-events-none z-0"></div>
+
+    <!-- Dekoratif Altın Çerçeve Işıltıları -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[520px] rounded-full bg-[#D4AF37]/5 blur-3xl"></div>
+    </div>
+
+    <!-- Ana İçerik Kapsayıcısı -->
+    <div class="relative z-10 w-full max-w-lg flex flex-col items-center">
+
+        <!-- Üst Merkez: PERDEEV Dairesel Gömülü SVG Logo -->
+        <header class="mb-6 sm:mb-7 flex flex-col items-center select-none">
+            <div class="relative rounded-full p-1 bg-gradient-to-b from-stone-400/40 via-[#D4AF37]/35 to-stone-600/30 shadow-[0_18px_45px_rgba(0,0,0,0.75)]">
+                <svg class="w-52 h-52 sm:w-60 sm:h-60 rounded-full block" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PERDEEV - Sizin İçin Ölçtük, Şıklıkla Biçtik.">
+                    <defs>
+                        <!-- Altın Gradyan -->
+                        <linearGradient id="perdeGold" x1="80" y1="45" x2="240" y2="265" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#E8C964"/>
+                            <stop offset="50%" stop-color="#D4AF37"/>
+                            <stop offset="100%" stop-color="#B59124"/>
+                        </linearGradient>
+                        <!-- Hafif Altın Parıltı -->
+                        <filter id="goldSoftGlow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                            <feMerge>
+                                <feMergeNode in="blur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Dairesel Koyu Zeytin-Siyah Arka Plan -->
+                    <circle cx="160" cy="160" r="158" fill="#1E1C0E" stroke="#C8C5BC" stroke-width="2"/>
+                    <circle cx="160" cy="160" r="151" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.8"/>
+
+                    <!-- Perde İkonu (Üst Merkez) -->
+                    <g stroke="url(#perdeGold)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#goldSoftGlow)">
+                        <!-- Üst Korniş Çubuğu -->
+                        <line x1="115" y1="62" x2="205" y2="62"/>
+                        
+                        <!-- Sol Dış Dikme ve Fırfırlı Etek Ucu -->
+                        <path d="M 118 62 L 118 144 Q 123 149 128 144 Q 133 149 138 144 L 133 114"/>
+                        <!-- Sol Perde Kıvrımları (İç Kavisler) -->
+                        <path d="M 160 62 C 158 88, 146 105, 132 111"/>
+                        <path d="M 146 62 C 145 84, 137 99, 125 107"/>
+                        <path d="M 132 62 C 132 80, 126 94, 118 103"/>
+                        <!-- Sol Rensol / Kuşak Bağı -->
+                        <rect x="118" y="106" width="15" height="8" rx="1.5" fill="#1E1C0E"/>
+
+                        <!-- Sağ Dış Dikme ve Fırfırlı Etek Ucu -->
+                        <path d="M 202 62 L 202 144 Q 197 149 192 144 Q 187 149 182 144 L 187 114"/>
+                        <!-- Sağ Perde Kıvrımları (İç Kavisler) -->
+                        <path d="M 160 62 C 162 88, 174 105, 188 111"/>
+                        <path d="M 174 62 C 175 84, 183 99, 195 107"/>
+                        <path d="M 188 62 C 188 80, 194 94, 202 103"/>
+                        <!-- Sağ Rensol / Kuşak Bağı -->
+                        <rect x="187" y="106" width="15" height="8" rx="1.5" fill="#1E1C0E"/>
+                    </g>
+
+                    <!-- Marka Adı: PERDEEV -->
+                    <text x="160" y="192" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" font-size="27" letter-spacing="5.5" fill="#F5F3EB">
+                        PERDEEV
+                    </text>
+
+                    <!-- Slogan: Sizin İçin Ölçtük, Şıklıkla Biçtik. -->
+                    <text x="160" y="222" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="14.5" letter-spacing="0.4" fill="url(#perdeGold)">
+                        Sizin İçin Ölçtük,
+                    </text>
+                    <text x="160" y="242" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="14.5" letter-spacing="0.4" fill="url(#perdeGold)">
+                        Şıklıkla Biçtik.
+                    </text>
+                </svg>
+            </div>
+        </header>
+
+        <!-- Buzlu Cam (Glassmorphism) Banka Hesap Bilgileri Kartı -->
+        <main class="w-full luxury-card rounded-3xl p-5 sm:p-7">
+            
+            <!-- Üst Altın Vurgu Çizgisi -->
+            <div class="gold-divider w-3/4 mx-auto mb-5"></div>
+
+            <!-- Üst Bilgilendirme Satırı -->
+            <div class="flex items-center justify-between mb-4 px-1">
+                <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[#E5C358] flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse"></span>
+                    Ödeme Bilgileri
+                </span>
+                <span class="text-[11px] text-stone-400">Kopyalamak için dokunun</span>
+            </div>
+
+            <!-- Alt Alta Kopyalanabilir Kutular -->
+            <div class="flex flex-col gap-3.5">
+                
+                <!-- 1. Kutu: ALICI AD SOYAD -->
+                <button 
+                    type="button"
+                    id="btn-name"
+                    onclick="handleCopy('VEDAT DOĞAN', 'Alıcı Ad Soyad kopyalandı', 'btn-name', 'badge-name')"
+                    class="copy-box group w-full text-left rounded-2xl p-4 sm:p-4.5 flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                    aria-label="Alıcı Ad Soyad Bilgisini Kopyala"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#D4AF37]">
+                                ALICI AD SOYAD
+                            </span>
+                            <span id="badge-name" class="hidden text-[11px] font-semibold text-[#121108] bg-[#E5C358] px-2 py-0.5 rounded-full shadow-sm">
+                                Kopyalandı ✓
+                            </span>
+                        </div>
+                        <span class="block text-base sm:text-lg font-bold text-[#F7F5EE] tracking-wide group-hover:text-white transition-colors">
+                            VEDAT DOĞAN
+                        </span>
+                    </div>
+
+                    <!-- Sağ Kopyala İkonu -->
+                    <div class="shrink-0 w-10 h-10 rounded-xl bg-[#19180C] border border-[#D4AF37]/30 group-hover:border-[#D4AF37] group-hover:bg-[#D4AF37]/15 flex items-center justify-center text-stone-400 group-hover:text-[#E5C358] transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                    </div>
+                </button>
+
+                <!-- 2. Kutu: YAPI KREDİ IBAN -->
+                <button 
+                    type="button"
+                    id="btn-yk"
+                    onclick="handleCopy('TR700006701000000040641353', 'Yapı Kredi IBAN kopyalandı', 'btn-yk', 'badge-yk')"
+                    class="copy-box group w-full text-left rounded-2xl p-4 sm:p-4.5 flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                    aria-label="Yapı Kredi IBAN Numarasını Kopyala"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#E5C358]">
+                                YAPI KREDİ • IBAN
+                            </span>
+                            <span id="badge-yk" class="hidden text-[11px] font-semibold text-[#121108] bg-[#E5C358] px-2 py-0.5 rounded-full shadow-sm">
+                                Kopyalandı ✓
+                            </span>
+                        </div>
+                        <span class="block font-mono text-sm sm:text-[15px] font-semibold text-[#F7F5EE] tracking-tight break-all group-hover:text-white transition-colors">
+                            TR70 0006 7010 0000 0040 6413 53
+                        </span>
+                    </div>
+
+                    <!-- Sağ Kopyala İkonu -->
+                    <div class="shrink-0 w-10 h-10 rounded-xl bg-[#19180C] border border-[#D4AF37]/30 group-hover:border-[#D4AF37] group-hover:bg-[#D4AF37]/15 flex items-center justify-center text-stone-400 group-hover:text-[#E5C358] transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                    </div>
+                </button>
+
+                <!-- 3. Kutu: TÜRKİYE İŞ BANKASI IBAN -->
+                <button 
+                    type="button"
+                    id="btn-is"
+                    onclick="handleCopy('TR520006400000134260951343', 'İş Bankası IBAN kopyalandı', 'btn-is', 'badge-is')"
+                    class="copy-box group w-full text-left rounded-2xl p-4 sm:p-4.5 flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/60"
+                    aria-label="Türkiye İş Bankası IBAN Numarasını Kopyala"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#E5C358]">
+                                TÜRKİYE İŞ BANKASI • IBAN
+                            </span>
+                            <span id="badge-is" class="hidden text-[11px] font-semibold text-[#121108] bg-[#E5C358] px-2 py-0.5 rounded-full shadow-sm">
+                                Kopyalandı ✓
+                            </span>
+                        </div>
+                        <span class="block font-mono text-sm sm:text-[15px] font-semibold text-[#F7F5EE] tracking-tight break-all group-hover:text-white transition-colors">
+                            TR52 0006 4000 0013 4260 9513 43
+                        </span>
+                    </div>
+
+                    <!-- Sağ Kopyala İkonu -->
+                    <div class="shrink-0 w-10 h-10 rounded-xl bg-[#19180C] border border-[#D4AF37]/30 group-hover:border-[#D4AF37] group-hover:bg-[#D4AF37]/15 flex items-center justify-center text-stone-400 group-hover:text-[#E5C358] transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                    </div>
+                </button>
+
+            </div>
+
+            <!-- Alt İnce Ayırıcı ve Marka İmzası -->
+            <div class="mt-6 pt-4 border-t border-[#D4AF37]/15 flex items-center justify-between text-[11px] text-stone-400">
+                <span>PERDEEV Kurumsal Ödeme</span>
+                <span class="text-stone-500">Tasarım: <strong class="text-stone-400 font-medium">MT Digital</strong></span>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alt Kısım Altın Vurgulu Toast Bildirimi -->
+    <div 
+        id="toast" 
+        role="status" 
+        aria-live="polite"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none transition-all duration-300 ease-out z-50 bg-[#19180C]/95 backdrop-blur-md text-[#F7F5EE] text-sm font-medium px-5 py-3 rounded-full border border-[#D4AF37]/70 shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_20px_rgba(212,175,55,0.25)] flex items-center gap-2.5"
+    >
+        <span class="w-5 h-5 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37] flex items-center justify-center text-[#E5C358]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+        </span>
+        <span id="toast-message" class="tracking-wide">Kopyalandı</span>
+    </div>
+
+    <script>
+        let toastTimer = null;
+        const badgeTimers = {};
+
+        // Opsiyonel: Aynı klasörde '131073.jpg' varsa arka plan katmanı olarak yükler
+        window.addEventListener('DOMContentLoaded', () => {
+            const testImg = new Image();
+            testImg.src = '131073.jpg';
+            testImg.onload = () => {
+                const bgLayer = document.getElementById('optional-bg-image');
+                const bgOverlay = document.getElementById('optional-bg-overlay');
+                if (bgLayer && bgOverlay) {
+                    bgLayer.classList.remove('opacity-0');
+                    bgLayer.classList.add('opacity-20');
+                    bgOverlay.classList.remove('opacity-0');
+                    bgOverlay.classList.add('opacity-100');
+                }
+            };
+        });
+
+        /**
+         * Tıklanan bilgiyi panoya kopyalar ve görsel bildirimleri tetikler.
+         */
+        function handleCopy(textToCopy, toastText, boxId, badgeId) {
+            copyToClipboard(textToCopy);
+            triggerBoxFeedback(boxId, badgeId);
+            showGoldToast(toastText);
+        }
+
+        /**
+         * Mobil, masaüstü ve WebView tarayıcılarda sorunsuz çalışan pano kopyalama
+         */
+        function copyToClipboard(text) {
+            try {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                textArea.style.top = '0';
+                document.body.appendChild(textArea);
+                
+                textArea.focus();
+                textArea.select();
+                textArea.setSelectionRange(0, 99999);
+                
+                const copied = document.execCommand('copy');
+                document.body.removeChild(textArea);
+
+                if (!copied && navigator.clipboard) {
+                    navigator.clipboard.writeText(text);
+                }
+            } catch (err) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).catch(e => console.error('Kopyalama hatası:', e));
+                }
+            }
+        }
+
+        /**
+         * Tıklanan kutunun içinde altın 'Kopyalandı ✓' rozetini gösterir
+         */
+        function triggerBoxFeedback(boxId, badgeId) {
+            const box = document.getElementById(boxId);
+            const badge = document.getElementById(badgeId);
+            if (!box || !badge) return;
+
+            box.classList.add('copied-active');
+            badge.classList.remove('hidden');
+
+            if (badgeTimers[boxId]) {
+                clearTimeout(badgeTimers[boxId]);
+            }
+
+            badgeTimers[boxId] = setTimeout(() => {
+                box.classList.remove('copied-active');
+                badge.classList.add('hidden');
+            }, 1800);
+        }
+
+        /**
+         * Alt kısımda altın çerçeveli toast bildirimini gösterir
+         */
+        function showGoldToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-6');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+            }
+
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-6');
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
